@@ -1,0 +1,32 @@
+{
+  "name": "voidpulse-social-proof-for-woocommerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build tooling for VoidPulse - Social Proof Notifications for WooCommerce.",
+  "scripts": {
+    "dev": "wp-scripts start",
+    "build": "wp-scripts build",
+    "lint:js": "wp-scripts lint-js resources",
+    "lint:css": "wp-scripts lint-style \"resources/**/*.css\"",
+    "lint": "npm run lint:js && npm run lint:css",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18.12.0",
+    "npm": ">=8.19.2"
+  },
+  "license": "GPL-2.0-or-later",
+  "dependencies": {
+    "@wordpress/element": "^8.3.0",
+    "chart.js": "^4.5.1",
+    "lucide-react": "^1.27.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@wordpress/scripts": "^27.9.0",
+    "typescript": "^6.0.3"
+  }
+}

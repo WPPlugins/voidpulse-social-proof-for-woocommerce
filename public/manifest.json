@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "files": {
+    "admin-analytics.js": "0fa67b6b0114",
+    "admin-rtl.css": "aedf8188a8c4",
+    "admin.asset.php": "175a2051d429",
+    "admin.css": "5844b6393a7b",
+    "admin.js": "3b5148dfe5d6",
+    "frontend-rtl.css": "153d3fd9ad50",
+    "frontend.asset.php": "6a89cb4afc1c",
+    "frontend.css": "a5f947215f0f",
+    "frontend.js": "01d905ea6971",
+    "icon-128x128.png": "78799bf1e0e3",
+    "icon-256x256.png": "37ea7f65f4d4"
+  }
+}
