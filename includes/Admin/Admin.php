@@ -225,6 +225,7 @@ final class Admin {
 					'isPremium'    => $is_premium,
 					'pro'          => $is_premium,
 					'upgradeUrl'   => esc_url_raw( $upgrade_url ),
+					'trialUrl'     => $has_paid_plans && method_exists( $fs, 'has_trial_plan' ) && $fs->has_trial_plan() && ! $fs->is_trial_utilized() && ! $fs->is_trial() && ! $fs->can_use_premium_code() ? esc_url_raw( $fs->get_trial_url() ) : '',
 					'iconUrl'      => esc_url_raw( VOIDPULSE_URL . 'public/icon-128x128.png' ),
 					'preview'      => PreviewOrder::data(),
 				),

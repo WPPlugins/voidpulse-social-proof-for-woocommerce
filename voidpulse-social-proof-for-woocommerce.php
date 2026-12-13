@@ -3,7 +3,7 @@
 /**
  * Plugin Name: VoidPulse - Social Proof Notifications for WooCommerce
  * Description: Turn WooCommerce sales into powerful social proof that builds trust, creates urgency, and helps shoppers buy with confidence.
- * Version:     1.0.0
+ * Version:     1.0.1
  * Author:      WPVOID
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,7 +13,7 @@
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  * WC requires at least: 8.0
- * WC tested up to: 11.0
+ * WC tested up to: 11.3
  *
  *
  * @package VoidPulse
@@ -26,7 +26,7 @@ if ( function_exists( 'voidpulse_fs' ) ) {
      */
     voidpulse_fs()->set_basename( false, __FILE__ );
 } else {
-    define( 'VOIDPULSE_VERSION', '1.0.0' );
+    define( 'VOIDPULSE_VERSION', '1.0.1' );
     define( 'VOIDPULSE_SCHEMA_VERSION', '1.0.0' );
     define( 'VOIDPULSE_FILE', __FILE__ );
     define( 'VOIDPULSE_BASENAME', plugin_basename( __FILE__ ) );
@@ -66,6 +66,10 @@ if ( function_exists( 'voidpulse_fs' ) ) {
                 'premium_suffix'   => 'Pro',
                 'has_addons'       => false,
                 'has_paid_plans'   => true,
+                'trial'            => array(
+                    'days'               => 7,
+                    'is_require_payment' => false,
+                ),
                 'is_org_compliant' => true,
                 'menu'             => array(
                     'slug'    => 'voidpulse',

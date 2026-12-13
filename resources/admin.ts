@@ -1541,8 +1541,10 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 		];
 		return (
 			'<section class="voidpulse-upgrade"><div class="voidpulse-upgrade-hero"><span class="voidpulse-eyebrow">VoidPulse Pro</span><h2>Turn more store activity into confident purchases</h2><p>Unlock unlimited campaigns, advanced targeting and deeper analytics as your store grows.</p><a class="button button-primary voidpulse-upgrade-cta" href="' +
-			esc( cfg.upgradeUrl || '#' ) +
-			'">Upgrade to Pro</a><small>Secure checkout and licence management by Freemius.</small></div><div class="voidpulse-comparison-wrap"><table class="voidpulse-comparison"><thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col"><span>Recommended</span>Pro</th></tr></thead><tbody>' +
+			esc( cfg.trialUrl || cfg.upgradeUrl || '#' ) +
+			'">' +
+			( cfg.trialUrl ? 'Try Pro free for 7 days' : 'Upgrade to Pro' ) +
+			'</a><small>Secure checkout and licence management by Freemius.</small></div><div class="voidpulse-comparison-wrap"><table class="voidpulse-comparison"><thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col"><span>Recommended</span>Pro</th></tr></thead><tbody>' +
 			features
 				.map( function ( feature ) {
 					return (

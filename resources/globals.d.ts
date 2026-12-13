@@ -34,6 +34,7 @@ interface VoidPulseAdminConfig {
 	hasPaidPlans: boolean;
 	isPremium: boolean;
 	upgradeUrl: string;
+	trialUrl?: string;
 	iconUrl: string;
 	preview: VoidPulsePreviewOrder;
 	pro?: boolean;

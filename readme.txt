@@ -1,12 +1,13 @@
 === VoidPulse - Social Proof Notifications for WooCommerce ===
+Contributors: wpvoid, freemius
 Tags: woocommerce, sales notification, social proof, fomo, recent sales
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 WC requires at least: 8.0
-WC tested up to: 11.0
+WC tested up to: 11.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,7 +20,7 @@ VoidPulse shows small pop-up messages when customers buy products from your stor
 = WHAT'S INCLUDED =
 
 * **Recent sales notification:** Build a notification from genuine WooCommerce orders.
-* **Unlimited views:** Display it as often as you like, with no cap, quota, trial, or time limit.
+* **Unlimited views:** Show notifications as often as you like, with no view limit or expiry.
 * **Full design control:** Set every colour, the layout, corner radius, width, image shape, and desktop and mobile position.
 * **Design presets:** Start from 27 curated light and dark palettes, then adjust anything.
 * **Typography:** Choose the font, weight, size, and colour for the activity label, headline, and message, including Google Fonts.
@@ -39,6 +40,8 @@ VoidPulse shows small pop-up messages when customers buy products from your stor
 Every feature above is fully functional. There is no licence key, account, upgrade prompt requirement, or external service needed to use any of it.
 
 = PRO FEATURES =
+
+You can try VoidPulse Pro as a separate download for seven days. The free plugin has no time limit.
 
 * ⭐ **Multiple campaigns:** Create campaigns for different products and goals.
 * ⭐ **Review notifications:** Show real, approved WooCommerce product reviews.
@@ -95,7 +98,7 @@ Turn on “Delete all plugin data on uninstall” before uninstalling the plugin
 
 == External services ==
 
-This plugin includes the Freemius SDK for optional usage sharing, account management, licensing, billing, and plugin updates.
+You can use the free plugin without a Freemius account. If you opt in to usage reporting, Freemius receives your email address, site URL, software versions and activation events. Freemius also handles Pro trials, billing and licenses. See its [privacy policy](https://freemius.com/privacy/) and [terms](https://freemius.com/terms/).
 
 To rebuild the generated assets:
 
@@ -104,12 +107,17 @@ To rebuild the generated assets:
 
 == Changelog ==
 
-= 1.0.0 =
+= 1.0.1 =
+* Added a free 7-day Pro trial.
+* Updated Freemius to fix security issues.
 
-* Initial release.
+= 1.0.0 =
+* First release.
 
 == Upgrade Notice ==
 
-= 1.0.0 =
+= 1.0.1 =
+Includes security fixes and a free 7-day Pro trial.
 
-Initial release.
+= 1.0.0 =
+First release.
