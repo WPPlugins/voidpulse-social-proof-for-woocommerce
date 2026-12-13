@@ -1,111 +1,98 @@
-=== VoidPulse - Social Proof Notifications for WooCommerce ===
+=== VoidPulse – Recent Sales Notifications & Social Proof for WooCommerce ===
 Contributors: wpvoid, freemius
-Tags: woocommerce, sales notification, social proof, fomo, recent sales
+Tags: woocommerce, sales notifications, social proof, recent sales, sales popup
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
 Requires Plugins: woocommerce
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 WC requires at least: 8.0
 WC tested up to: 11.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Turn WooCommerce sales into powerful social proof that builds trust, creates urgency, and helps shoppers buy with confidence.
+Show recent WooCommerce purchases in a small popup. Choose which sales appear, how much customer detail to share and when to show it.
 
 == Description ==
 
-VoidPulse shows small pop-up messages when customers buy products from your store.
+Give shoppers a look at what other people are buying. VoidPulse turns recent WooCommerce orders into small notifications that link straight to the products in your shop.
 
-= WHAT'S INCLUDED =
+Start with a layout you like, write a message in your own words and check the preview on desktop and mobile. You can keep names and locations private and let the products speak for themselves.
 
-* **Recent sales notification:** Build a notification from genuine WooCommerce orders.
-* **Unlimited views:** Show notifications as often as you like, with no view limit or expiry.
-* **Full design control:** Set every colour, the layout, corner radius, width, image shape, and desktop and mobile position.
-* **Design presets:** Start from 27 curated light and dark palettes, then adjust anything.
-* **Typography:** Choose the font, weight, size, and colour for the activity label, headline, and message, including Google Fonts.
-* **Optional label and headline:** Show or hide the activity label and headline above the message.
-* **Animation and timing:** Pick the animation, easing, speed, delay, duration, gap, and rotation order.
-* **Privacy choices:** Control how customer names and general locations appear.
-* **Order rules:** Choose which order statuses, date range, and products may be shown.
-* **Display rules:** Choose which pages it appears on and hide it on mobile or desktop.
-* **Pacing controls:** Set a frequency cap, dismissal snooze, repeat protection, and cross-page pacing.
-* **Product links:** Send visitors directly to the product being shown.
-* **Analytics:** View impressions, clicks, dismissals, click-through rate, and an activity chart over any range from 7 up to 365 days, plus a WordPress dashboard widget.
-* **Import and export:** Save or move your configuration as a JSON file.
-* **Accessible display:** Support keyboards, visible focus, and reduced motion.
-* **HPOS support:** Work with WooCommerce High-Performance Order Storage.
-* **Safe updates:** Keep your configuration and activity when the plugin is updated or deactivated.
+= Choose which sales to show =
 
-Every feature above is fully functional. There is no licence key, account, upgrade prompt requirement, or external service needed to use any of it.
+* **Use real purchases.** Choose processing orders, completed orders or both. Set how far back to look and whether to include guest orders.
+* **Pick your products.** Include just the products you want to feature or leave selected items out.
+* **Control customer details.** Use a first name or a general label like “Someone”. Show a city, region or country, or hide the location.
+* **Check what’s ready.** See how many notifications are available, refresh sales and jump straight to the order rules from the dashboard.
 
-= PRO FEATURES =
+= Make it feel like part of your shop =
 
-You can try VoidPulse Pro as a separate download for seven days. The free plugin has no time limit.
+* **Try different looks.** Start with a design preset, then adjust the layout, colours, type and product image.
+* **Choose where it appears.** Show notifications across the storefront, on product pages or on shop and archive pages. You can hide them on cart and checkout pages.
+* **Set the pace.** Choose the first delay, how long each notification stays visible and the gap between them. Limit repeats and let shoppers dismiss notifications.
 
-* ⭐ **Multiple campaigns:** Create campaigns for different products and goals.
-* ⭐ **Review notifications:** Show real, approved WooCommerce product reviews.
-* ⭐ **Sales milestones:** Highlight genuine purchase milestones and customer activity.
-* ⭐ **Product sales totals:** Show authentic sales momentum such as how many times a product sold this week.
-* ⭐ **Advanced targeting:** Choose where, when, and to whom a campaign appears.
-* ⭐ **Scheduling:** Set campaign dates, days, and daily display times.
-* ⭐ **Display priority:** Decide which campaign should appear first.
-* ⭐ **Conversion analytics:** Explore per-campaign funnels, attributed orders, revenue, and CSV exports.
-* ⭐ **Experiments:** Compare campaign variations.
-* ⭐ **External sale webhooks:** Display verified purchase activity from another service using secure signed webhooks.
-* ⭐ **Role controls:** Choose which store roles can manage campaigns and reports.
-* ⭐ **Priority support:** Get faster help when you need it.
+= See what shoppers click =
+
+Check views, clicks, dismissals and click-through rate in your reports. You can pause your campaign without losing your settings or export it as a JSON file.
+
+= Optional VoidPulse Pro =
+
+The free plugin includes one recent sales campaign with no time limit. A separate Pro download adds the following features and offers a seven-day trial.
+
+* **Multiple campaigns** with schedules, priorities and audience rules.
+* **Product reviews** from approved WooCommerce reviews.
+* **Sales milestones and totals** based on purchase activity.
+* **Campaign comparisons** to test different messages.
+* **Conversion reports** with attributed orders, revenue and CSV exports.
 
 == Installation ==
 
-1. In WordPress, go to Plugins > Add New.
-2. Upload the plugin ZIP and select Activate.
-3. Make sure WooCommerce is active.
-4. Go to WooCommerce > VoidPulse to create your first campaign.
+1. Install and activate WooCommerce, then activate VoidPulse.
+2. Open WooCommerce → Social Proof Notifications and choose **Campaign editor**.
+3. Write your message, choose a design and review the order rules.
+4. Check the preview, then choose **Publish**. Open the dashboard to see if any purchases match.
 
 == Frequently Asked Questions ==
 
-= Does the plugin show fake sales? =
+= Why can I see a preview but nothing in my shop? =
 
-No. Public notifications use eligible WooCommerce orders.
+The preview helps you design the notification. Shoppers only see eligible purchases once your campaign is active. Choose **Refresh sales** on the dashboard. If the count is zero, check your order statuses, date range and product filters. If purchases are available, check your page, device and timing settings.
 
-= What customer information can be shown? =
+= Can I show a sale without sharing a customer’s name or location? =
 
-You can show a shortened name and a general location. The plugin does not display street addresses, email addresses, phone numbers, IP addresses, order numbers, or payment details.
+Yes. Choose **Someone** for the customer and hide the location, or leave both tokens out of your message. Check the preview before publishing.
 
-= Does it work with WooCommerce HPOS? =
+= What happens when an order is refunded? =
 
-Yes.
+VoidPulse removes fully refunded orders from recent sales. If someone returns just one item, the other items can still appear. A product remains eligible if the customer keeps at least one unit.
 
-= What if WooCommerce is not active? =
+= Can I keep notifications off the checkout page? =
 
-The plugin stays active and shows an admin notice. Sales notifications wait until WooCommerce is available.
+Yes. **Hide on checkout** is on by default. You can also hide notifications on the cart, account and order confirmation pages.
 
-= Will I lose data if I deactivate or downgrade? =
+= Do I need a Freemius account? =
 
-No. Your data is kept by default.
+No. You can skip setup and use the free plugin. If you opt in to usage reporting, Freemius receives your email address, site URL, software versions and activation events. Freemius also handles Pro trials, payments and licences. See its [privacy policy](https://freemius.com/privacy/) and [terms](https://freemius.com/terms/).
 
-= How do I remove all plugin data? =
+= Can I use the fonts already on my device? =
 
-Turn on “Delete all plugin data on uninstall” before uninstalling the plugin.
+Yes. The default and browser fonts work locally. If you choose a Google Font, the browser requests it from Google, which receives the visitor’s IP address and browser information. See [Google Fonts privacy](https://developers.google.com/fonts/faq/privacy) and [Google’s terms](https://policies.google.com/terms).
 
 == Screenshots ==
 
-1. Dashboard overview with campaign status, performance totals and the completed setup checklist.
-2. Campaign editor with dynamic message tokens, customer privacy controls and responsive live preview.
-3. Design preset library with curated light and dark notification styles shown beside the live preview.
-4. Privacy-safe analytics with selectable reporting range, impressions, clicks, dismissals and click-through rate reporting.
-
-== External services ==
-
-You can use the free plugin without a Freemius account. If you opt in to usage reporting, Freemius receives your email address, site URL, software versions and activation events. Freemius also handles Pro trials, billing and licenses. See its [privacy policy](https://freemius.com/privacy/) and [terms](https://freemius.com/terms/).
-
-To rebuild the generated assets:
-
-1. `npm install`
-2. `npx wp-scripts build`
+1. See a recent purchase on a sample shop page and follow the link to the product.
+2. Check which notifications are ready and refresh sales from the dashboard.
+3. Write a message and choose what customer details shoppers can see.
+4. Compare design presets with a live preview.
+5. Choose where notifications appear and which orders qualify.
 
 == Changelog ==
+
+= 1.0.2 =
+* See which sales are ready and refresh them from the dashboard.
+* Fixed order filters and removed returned items sooner.
+* Improved messages when a location is hidden.
 
 = 1.0.1 =
 * Added a free 7-day Pro trial.
@@ -115,6 +102,9 @@ To rebuild the generated assets:
 * First release.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Check which purchases are ready to show and keep refunded items out of notifications.
 
 = 1.0.1 =
 Includes security fixes and a free 7-day Pro trial.

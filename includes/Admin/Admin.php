@@ -215,6 +215,7 @@ final class Admin {
 				array(
 					'nonce'       => wp_create_nonce( 'wp_rest' ),
 					'root'        => esc_url_raw( rest_url( 'voidpulse/v1/' ) ),
+					'availableSales' => RestController::available_sales(),
 					'woocommerce' => class_exists( 'WooCommerce' ),
 					'canPublish'  => current_user_can( 'publish_voidpulse_campaigns' ),
 					'canExportAnalytics' => current_user_can( 'export_voidpulse_analytics' ),

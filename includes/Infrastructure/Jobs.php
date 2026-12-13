@@ -89,7 +89,7 @@ final class Jobs {
 	/**
 	 * Refresh active notification events with an expiring lock.
 	 *
-	 * @return void
+	 * @return bool Whether the refresh ran.
 	 */
 	public function refresh() {
 		$lock = absint( get_option( 'voidpulse_refresh_lock', 0 ) );
@@ -98,14 +98,16 @@ final class Jobs {
 			$lock = 0;
 		}
 		if ( $lock || ! add_option( 'voidpulse_refresh_lock', time(), '', false ) ) {
-			return;
+			return false;
 		}
 		try {
 			$campaign = ( new NotificationSettings() )->get();
-			if ( $campaign && 'active' === $campaign['status'] ) {
+			if ( function_exists( 'wc_get_orders' ) && $campaign && 'active' === $campaign['status'] ) {
 				( new RecentSaleCollector() )->collect( $campaign );
 				update_option( 'voidpulse_last_cache_refresh', time(), false );
+				return true;
 			}
+			return false;
 		} finally {
 			delete_option( 'voidpulse_refresh_lock' );
 		}

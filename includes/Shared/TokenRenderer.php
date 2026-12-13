@@ -43,9 +43,11 @@ final class TokenRenderer {
 		foreach ( self::FREE_TOKENS as $token ) {
 			$replace[ '{' . $token . '}' ] = sanitize_text_field( isset( $values[ $token ] ) ? $values[ $token ] : '' );
 		}
+		if ( '' === trim( $replace['{location}'] ) ) {
+			$message = preg_replace( '/\b(?:from|in|near)\s+\{location\}/i', '', $message );
+		}
 		$output = strtr( $message, $replace );
 		$output = preg_replace( '/\s+/', ' ', $output );
-		$output = str_replace( ' from purchased ', ' purchased ', $output );
 		return trim( (string) $output );
 	}
 }

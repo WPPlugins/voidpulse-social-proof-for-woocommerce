@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Plugin Name: VoidPulse - Social Proof Notifications for WooCommerce
- * Description: Turn WooCommerce sales into powerful social proof that builds trust, creates urgency, and helps shoppers buy with confidence.
- * Version:     1.0.1
+ * Plugin Name: VoidPulse – Recent Sales Notifications & Social Proof for WooCommerce
+ * Description: Show recent WooCommerce purchases in a small popup. Choose which sales appear, how much customer detail to share and when to show it.
+ * Version:     1.0.2
  * Author:      WPVOID
  * License:     GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -26,7 +26,7 @@ if ( function_exists( 'voidpulse_fs' ) ) {
      */
     voidpulse_fs()->set_basename( false, __FILE__ );
 } else {
-    define( 'VOIDPULSE_VERSION', '1.0.1' );
+    define( 'VOIDPULSE_VERSION', '1.0.2' );
     define( 'VOIDPULSE_SCHEMA_VERSION', '1.0.0' );
     define( 'VOIDPULSE_FILE', __FILE__ );
     define( 'VOIDPULSE_BASENAME', plugin_basename( __FILE__ ) );

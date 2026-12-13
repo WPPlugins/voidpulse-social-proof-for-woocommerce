@@ -26,6 +26,7 @@ interface VoidPulseAdminConfig {
 	nonce: string;
 	root: string;
 	woocommerce: boolean;
+	availableSales?: number;
 	canPublish: boolean;
 	canExportAnalytics: boolean;
 	canManageSettings: boolean;

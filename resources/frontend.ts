@@ -209,8 +209,14 @@ import {
 	}
 
 	function showNext() {
+		if (
+			stopped ||
+			currentNode ||
+			document.querySelector( '.voidpulse' )
+		) {
+			return;
+		}
 		if ( document.hidden && config.timing.pause_hidden ) {
-			schedule( showNext, 1 );
 			return;
 		}
 		if ( ! events.length || shown >= config.timing.maximum ) {
@@ -322,7 +328,16 @@ import {
 			close.className = 'voidpulse__close';
 			close.setAttribute( 'aria-label', config.labels.close );
 			close.textContent = '×';
+			node.addEventListener( 'keydown', function ( key ) {
+				if ( key.key === 'Escape' && ! key.defaultPrevented ) {
+					key.preventDefault();
+					close.click();
+				}
+			} );
 			close.addEventListener( 'click', function () {
+				if ( currentNode !== node ) {
+					return;
+				}
 				track( 'dismissals' );
 				delivery.snooze();
 				clearNotification( node );
@@ -402,6 +417,7 @@ import {
 	} );
 	window.addEventListener( 'pagehide', function () {
 		stopped = true;
+		currentNode = null;
 		timers.forEach( window.clearTimeout );
 		document
 			.querySelectorAll( '.voidpulse' )

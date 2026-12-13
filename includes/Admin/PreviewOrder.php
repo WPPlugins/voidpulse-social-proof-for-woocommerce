@@ -24,6 +24,7 @@ final class PreviewOrder {
 
 		$orders = wc_get_orders(
 			array(
+				'type'    => 'shop_order',
 				'status'  => array( 'processing', 'completed' ),
 				'limit'   => 10,
 				'orderby' => 'date',
@@ -38,11 +39,14 @@ final class PreviewOrder {
 		$image_candidate = null;
 		$text_candidate  = null;
 		foreach ( $orders as $order ) {
-			if ( ! is_object( $order ) || ! method_exists( $order, 'get_items' ) ) {
+			if ( ! $order instanceof \WC_Order || ( (float) $order->get_total() > 0 && (float) $order->get_total_refunded() >= (float) $order->get_total() ) ) {
 				continue;
 			}
-			foreach ( $order->get_items( 'line_item' ) as $item ) {
+			foreach ( $order->get_items( 'line_item' ) as $item_id => $item ) {
 				if ( ! is_object( $item ) || ! method_exists( $item, 'get_name' ) ) {
+					continue;
+				}
+				if ( method_exists( $item, 'get_quantity' ) && (float) $item->get_quantity() + (float) $order->get_qty_refunded_for_item( $item_id ) <= 0 ) {
 					continue;
 				}
 				$date = $order->get_date_paid() ?: $order->get_date_created();

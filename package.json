@@ -1,8 +1,8 @@
 {
   "name": "voidpulse-social-proof-for-woocommerce",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
-  "description": "Build and validation tooling for VoidPulse - Social Proof Notifications for WooCommerce.",
+  "description": "Build and validation tooling for VoidPulse – Recent Sales Notifications & Social Proof for WooCommerce.",
   "scripts": {
     "dev": "wp-scripts start",
     "build": "node scripts/build.js",

@@ -25,6 +25,17 @@ final class RestController {
 	public function register() {
 		register_rest_route(
 			'voidpulse/v1',
+			'/campaign/refresh',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'refresh_sales' ),
+				'permission_callback' => function () {
+					return $this->can_edit() && current_user_can( 'publish_voidpulse_campaigns' );
+				},
+			)
+		);
+		register_rest_route(
+			'voidpulse/v1',
 			'/campaign',
 			array(
 				array(
@@ -215,6 +226,31 @@ final class RestController {
 	}
 
 	/**
+	 * Return only the number of notification candidates, never order data.
+	 *
+	 * @return int
+	 */
+	public static function available_sales() {
+		$campaign = ( new NotificationSettings() )->get();
+		if ( ! $campaign || 'active' !== $campaign['status'] ) {
+			return 0;
+		}
+		return count( ( new EventRepository() )->recent( $campaign['orders']['maximum'], $campaign['timing']['order'] ) );
+	}
+
+	/**
+	 * Refresh the saved campaign without changing its publication state.
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function refresh_sales() {
+		if ( ! ( new Jobs() )->refresh() ) {
+			return new \WP_Error( 'voidpulse_refresh_unavailable', __( 'Check that your campaign is active and try again after any current refresh finishes.', 'voidpulse-social-proof-for-woocommerce' ), array( 'status' => 409 ) );
+		}
+		return rest_ensure_response( array( 'available' => self::available_sales() ) );
+	}
+
+	/**
 	 * Save campaign and refresh on publication.
 	 *
 	 * @param \WP_REST_Request $request Request.
@@ -240,11 +276,12 @@ final class RestController {
 		}
 		if ( 'active' === $validated['status'] ) {
 			( new RecentSaleCollector() )->collect( $validated );
+			update_option( 'voidpulse_last_cache_refresh', time(), false );
 			do_action( 'voidpulse_campaign_published' );
 		} elseif ( 'paused' === $validated['status'] ) {
 			do_action( 'voidpulse_campaign_paused' );
 		}
-		return rest_ensure_response( array( 'campaign' => $settings->get() ) );
+		return rest_ensure_response( array( 'campaign' => $settings->get(), 'available' => self::available_sales() ) );
 	}
 
 	/**

@@ -194,7 +194,7 @@ final class CampaignSchema {
 
 		$data['orders']['days']     = self::number( $data['orders']['days'], 1, 365, 30 );
 		$data['orders']['maximum']  = self::number( $data['orders']['maximum'], 1, 200, 50 );
-		$statuses                   = array_intersect( (array) $data['orders']['statuses'], array( 'wc-processing', 'wc-completed' ) );
+		$statuses                   = array_intersect( (array) ( $input['orders']['statuses'] ?? $defaults['orders']['statuses'] ), array( 'wc-processing', 'wc-completed' ) );
 		$data['orders']['statuses'] = $statuses ? array_values( array_unique( $statuses ) ) : $defaults['orders']['statuses'];
 		$data['orders']['include_guests']          = rest_sanitize_boolean( $data['orders']['include_guests'] );
 		$data['orders']['include_hidden_products'] = rest_sanitize_boolean( $data['orders']['include_hidden_products'] );

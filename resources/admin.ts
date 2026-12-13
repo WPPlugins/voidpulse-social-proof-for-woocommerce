@@ -58,6 +58,8 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 	const state: any = {
 		campaign: null,
 		analytics: null,
+		available: cfg.availableSales || 0,
+		refreshing: false,
 		tab: initialTab,
 		dirty: false,
 		preview: 'desktop',
@@ -127,14 +129,19 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 			{ 'Content-Type': 'application/json', 'X-WP-Nonce': cfg.nonce },
 			options.headers || {}
 		);
-		return fetch( cfg.root + path, options ).then( function ( response ) {
-			return response.json().then( function ( body ) {
-				if ( ! response.ok ) {
-					throw new Error( body.message || 'Request failed' );
-				}
-				return body;
-			} );
-		} );
+		const endpoint = cfg.root.includes( '?' )
+			? path.replace( '?', '&' )
+			: path;
+		return fetch( cfg.root + endpoint, options ).then(
+			function ( response ) {
+				return response.json().then( function ( body ) {
+					if ( ! response.ok ) {
+						throw new Error( body.message || 'Request failed' );
+					}
+					return body;
+				} );
+			}
+		);
 	}
 	function esc( value ) {
 		return String(
@@ -716,7 +723,13 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 	}
 	function previewMessage() {
 		const values = previewValues();
-		return state.campaign.message
+		const message = values.location?.trim()
+			? state.campaign.message
+			: state.campaign.message.replace(
+					/\b(?:from|in|near)\s+\{location\}/gi,
+					''
+			  );
+		return message
 			.replace(
 				/\{(customer|location|product|time_ago)\}/g,
 				function ( match, token ) {
@@ -724,7 +737,6 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 				}
 			)
 			.replace( /\s+/g, ' ' )
-			.replace( ' from purchased ', ' purchased ' )
 			.trim();
 	}
 	function preview() {
@@ -867,28 +879,64 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 	}
 	function dashboard() {
 		const c = state.campaign;
+		const active = c.status === 'active';
+		const visible = ! ( c.display.hide_mobile && c.display.hide_desktop );
+		const desktopDevices = c.display.hide_desktop
+			? 'Mobile only'
+			: 'Desktop and mobile';
+		const devices = c.display.hide_mobile ? 'Desktop only' : desktopDevices;
+		const ready =
+			active && visible && state.available > 0 && cfg.woocommerce;
+		const salesLabel =
+			state.available === 1
+				? '1 notification ready'
+				: state.available + ' notifications ready';
+		const inactiveLabel =
+			c.status === 'paused' ? 'Campaign paused' : 'Campaign in draft';
+		const days = c.orders.days + ( c.orders.days === 1 ? ' day' : ' days' );
+		const visibility = ready ? 'Ready to show' : 'Storefront checks';
+		const heading = state.dirty ? 'Unsaved changes' : visibility;
+		const waiting = active
+			? 'No matching purchases yet'
+			: 'Waiting for activation';
+		const hint = active
+			? 'Check the date range, order statuses and product filters. Only real purchases appear.'
+			: 'Preview examples stay in the editor.';
+		const hasSales = active && state.available > 0;
 		const steps = [
 			[
-				true,
-				'Connect your store',
-				'WooCommerce is connected and ready.',
+				cfg.woocommerce,
+				'WooCommerce',
+				cfg.woocommerce
+					? 'Your store is connected.'
+					: 'Activate WooCommerce to get started.',
 			],
 			[
-				Boolean( state.campaign.updated_at ),
-				'Create your campaign',
-				'Add a message using genuine order activity.',
-			],
-			[
-				Boolean( state.campaign.updated_at ),
-				'Choose your design',
-				'Choose a layout and colour preset.',
-			],
-			[
-				state.campaign.status === 'active',
-				'Preview and publish',
-				'Review the notification and make it live.',
+				active,
+				active ? 'Campaign active' : inactiveLabel,
+				active
+					? 'Your saved rules are in use.'
+					: 'Activate the campaign to start checking orders.',
 			],
 		];
+		if ( ! cfg.pro ) {
+			steps.push(
+				[
+					visible,
+					visible ? devices : 'Hidden on all devices',
+					visible
+						? 'Your page rules decide where notifications appear.'
+						: 'Enable mobile or desktop in the display settings.',
+				],
+				[
+					hasSales,
+					hasSales ? salesLabel : waiting,
+					hasSales
+						? 'Based on eligible items from the last ' + days + '.'
+						: hint,
+				]
+			);
+		}
 		const complete = steps.filter( function ( step ) {
 			return step[ 0 ];
 		} ).length;
@@ -938,13 +986,17 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 			  's gap</dd></div></dl><div class="voidpulse-card-actions"><button class="button button-primary" data-action="edit">Edit campaign</button>' +
 			  ( c.status === 'active'
 					? '<button class="button" data-action="pause">Pause campaign</button>'
-					: '<button class="button" data-action="activate">Activate campaign</button>' ) +
+					: '<button class="button" data-action="activate"' +
+					  ( cfg.canPublish ? '' : ' disabled' ) +
+					  '>Activate campaign</button>' ) +
 			  '</div></article>';
 		return (
 			stats() +
 			'<div class="voidpulse-dashboard-grid' +
 			( cfg.pro ? ' voidpulse-dashboard-grid--pro' : '' ) +
-			'"><article class="voidpulse-card voidpulse-setup"><div class="voidpulse-setup-head"><div><span class="voidpulse-card-kicker">Getting started</span><h2>Setup checklist</h2></div><strong>' +
+			'"><article class="voidpulse-card voidpulse-setup"><div class="voidpulse-setup-head"><div><span class="voidpulse-card-kicker">' +
+			( cfg.pro ? 'Getting started' : heading ) +
+			'</span><h2>Setup checklist</h2></div><strong>' +
 			complete +
 			' of ' +
 			steps.length +
@@ -966,7 +1018,27 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 					);
 				} )
 				.join( '' ) +
-			'</ol></article>' +
+			'</ol>' +
+			( cfg.pro
+				? ''
+				: '<div class="voidpulse-card-actions">' +
+				  ( active && cfg.canPublish
+						? '<button class="button" data-action="refresh-sales"' +
+						  ( state.refreshing || state.dirty || ! cfg.woocommerce
+								? ' disabled'
+								: '' ) +
+						  '>' +
+						  ( state.refreshing
+								? 'Refreshing…'
+								: 'Refresh sales' ) +
+						  '</button>'
+						: '' ) +
+				  '<button class="button" data-action="rules">' +
+				  ( visible
+						? 'Review order rules'
+						: 'Review display settings' ) +
+				  '</button></div>' ) +
+			'</article>' +
 			campaignPanel +
 			'</div>' +
 			( cfg.pro
@@ -1682,13 +1754,15 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 			} );
 	}
 	function save( status, successMessage = '' ) {
-		state.campaign.status = status;
+		const campaign = { ...state.campaign, status };
 		api( 'campaign', {
 			method: 'POST',
-			body: JSON.stringify( { campaign: state.campaign } ),
+			body: JSON.stringify( { campaign } ),
 		} )
 			.then( function ( result ) {
 				state.campaign = result.campaign;
+				state.available = result.available || 0;
+				state.diagnostics = null;
 				state.dirty = false;
 				state.notice =
 					successMessage ||
@@ -2149,6 +2223,48 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 				node.onclick = fn;
 			}
 		};
+		action( 'rules', function () {
+			const display = state.campaign.display;
+			state.tab = 'campaigns';
+			render();
+			const key =
+				display.hide_mobile && display.hide_desktop
+					? 'display.hide_mobile'
+					: 'orders.days';
+			const rulesField = root.querySelector< HTMLInputElement >(
+				'[data-key="' + key + '"]'
+			);
+			rulesField?.focus();
+			rulesField
+				?.closest( 'section' )
+				?.scrollIntoView?.( { block: 'start' } );
+		} );
+		action( 'refresh-sales', function () {
+			if ( state.refreshing || state.dirty ) {
+				return;
+			}
+			state.refreshing = true;
+			render();
+			api( 'campaign/refresh', { method: 'POST' } )
+				.then( function ( result ) {
+					state.available = result.available;
+					state.diagnostics = null;
+					state.notice = result.available
+						? 'Sales refreshed.'
+						: 'No matching purchases yet. Check your order rules.';
+					state.noticeType = 'success';
+				} )
+				.catch( function ( error ) {
+					state.notice = error.message;
+					state.noticeType = 'error';
+				} )
+				.finally( function () {
+					state.refreshing = false;
+					if ( state.tab === 'dashboard' ) {
+						render();
+					}
+				} );
+		} );
 		action( 'edit', function () {
 			state.tab = 'campaigns';
 			render();
@@ -2221,6 +2337,7 @@ type BasicAnalyticsModule = typeof import('./analytics/basic');
 		action( 'clear-cache', function () {
 			api( 'cache', { method: 'DELETE' } )
 				.then( function () {
+					state.available = 0;
 					state.notice = 'Cached activity cleared.';
 					state.noticeType = 'success';
 					render();

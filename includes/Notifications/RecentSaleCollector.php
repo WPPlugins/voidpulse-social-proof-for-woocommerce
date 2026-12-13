@@ -8,6 +8,7 @@
 namespace VoidPulse\Notifications;
 
 use VoidPulse\Infrastructure\EventRepository;
+use VoidPulse\Infrastructure\NotificationSettings;
 use VoidPulse\Privacy\SafeOrderFormatter;
 
 defined( 'ABSPATH' ) || exit;
@@ -37,6 +38,7 @@ final class RecentSaleCollector {
 		add_action( 'woocommerce_before_trash_order', array( $this, 'purge_order' ), 1, 2 );
 		add_action( 'before_delete_post', array( $this, 'purge_order_post' ), 1 );
 		add_action( 'wp_trash_post', array( $this, 'purge_order_post' ), 1 );
+		add_action( 'woocommerce_order_refunded', array( $this, 'purge_refunded_items' ) );
 		add_action( 'woocommerce_order_status_changed', array( $this, 'purge_ineligible_order' ), 10, 3 );
 	}
 
@@ -73,8 +75,45 @@ final class RecentSaleCollector {
 	 */
 	public function purge_ineligible_order( $order_id, $from, $to ) {
 		unset( $from );
-		if ( ! in_array( $to, self::DISPLAYABLE_STATUSES, true ) ) {
+		$campaign = ( new NotificationSettings() )->get();
+		if ( ! in_array( $to, self::DISPLAYABLE_STATUSES, true ) || ( $campaign && ! in_array( 'wc-' . $to, self::statuses( $campaign ), true ) ) ) {
 			$this->purge_order( $order_id );
+		}
+	}
+
+	/**
+	 * Keep the collection and invalidation rules in sync.
+	 *
+	 * @param array $campaign Saved campaign.
+	 * @return array
+	 */
+	private static function statuses( $campaign ) {
+		return array_values( array_intersect( (array) apply_filters( 'voidpulse_eligible_order_statuses', $campaign['orders']['statuses'], $campaign ), array( 'wc-processing', 'wc-completed' ) ) );
+	}
+
+	/**
+	 * Drop returned items immediately, keeping unreturned units eligible.
+	 *
+	 * @param int $order_id Refunded order.
+	 * @return void
+	 */
+	public function purge_refunded_items( $order_id ) {
+		$order = wc_get_order( $order_id );
+		if ( ! $order instanceof \WC_Order ) {
+			return;
+		}
+		if ( (float) $order->get_total() > 0 && (float) $order->get_total_refunded() >= (float) $order->get_total() ) {
+			$this->purge_order( $order_id, $order );
+			return;
+		}
+		$keys = array();
+		foreach ( $order->get_items( 'line_item' ) as $item_id => $item ) {
+			if ( (float) $item->get_quantity() + (float) $order->get_qty_refunded_for_item( $item_id ) <= 0 ) {
+				$keys[] = self::event_key( $order_id, $item_id );
+			}
+		}
+		if ( $keys ) {
+			( new EventRepository() )->delete_by_keys( $keys );
 		}
 	}
 
@@ -110,12 +149,14 @@ final class RecentSaleCollector {
 			return 0;
 		}
 		$orders_settings = $campaign['orders'];
-		$orders_settings['statuses'] = array_values( array_intersect( (array) apply_filters( 'voidpulse_eligible_order_statuses', $orders_settings['statuses'], $campaign ), array( 'wc-processing', 'wc-completed' ) ) );
+		$orders_settings['statuses'] = self::statuses( $campaign );
 		if ( ! $orders_settings['statuses'] ) {
+			( new EventRepository() )->clear_sales();
 			return 0;
 		}
 		$orders          = wc_get_orders(
 			array(
+				'type'         => 'shop_order',
 				'status'       => array_map( static function ( $status ) { return str_replace( 'wc-', '', $status ); }, $orders_settings['statuses'] ),
 				'limit'        => min( 200, absint( $orders_settings['maximum'] ) ),
 				'orderby'      => 'date',
@@ -144,11 +185,15 @@ final class RecentSaleCollector {
 				}
 				$product_id   = $product->is_type( 'variation' ) ? $product->get_parent_id() : $product->get_id();
 				$variation_id = $product->is_type( 'variation' ) ? $product->get_id() : 0;
+				$catalog_item = $variation_id ? wc_get_product( $product_id ) : $product;
+				if ( ! $catalog_item || 'publish' !== get_post_status( $product_id ) || get_post_field( 'post_password', $product_id, 'raw' ) ) {
+					continue;
+				}
 				$is_selected  = in_array( absint( $product_id ), $product_ids, true );
 				if ( ( 'include' === $product_rule && ! $is_selected ) || ( 'exclude' === $product_rule && $is_selected ) ) {
 					continue;
 				}
-				if ( ! $orders_settings['include_hidden_products'] && 'visible' !== $product->get_catalog_visibility() ) {
+				if ( ! $orders_settings['include_hidden_products'] && 'visible' !== $catalog_item->get_catalog_visibility() ) {
 					continue;
 				}
 				$remaining_quantity = (float) $item->get_quantity() + (float) $order->get_qty_refunded_for_item( $item_id );
@@ -162,8 +207,7 @@ final class RecentSaleCollector {
 				}
 				$image_id     = $product->get_image_id();
 				if ( ! $image_id && $variation_id ) {
-					$parent   = wc_get_product( $product_id );
-					$image_id = $parent ? $parent->get_image_id() : 0;
+					$image_id = $catalog_item->get_image_id();
 				}
 				$payload = array(
 					'customer'       => $formatter->customer( $order, $campaign['identity'] ),
@@ -188,7 +232,7 @@ final class RecentSaleCollector {
 					'product_id'        => $product_id,
 					'variation_id'      => $variation_id,
 					'event_timestamp'   => gmdate( 'Y-m-d H:i:s', $date->getTimestamp() ),
-					'expires_at'        => gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS * max( 1, absint( $orders_settings['days'] ) ) ),
+					'expires_at'        => gmdate( 'Y-m-d H:i:s', ( $order->get_date_created() ?: $date )->getTimestamp() + DAY_IN_SECONDS * max( 1, absint( $orders_settings['days'] ) ) ),
 					'payload'           => $payload,
 				);
 				if ( $repository->upsert( $event ) ) {

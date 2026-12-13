@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "files": {
     "admin-analytics.js": "0fa67b6b0114",
     "admin-pro-analytics__premium_only.js": "cd9f39e7ab0c",
@@ -8,17 +8,17 @@
     "admin-pro__premium_only.css": "5fa66be187b7",
     "admin-pro__premium_only.js": "a529e0c94e9d",
     "admin-rtl.css": "aedf8188a8c4",
-    "admin.asset.php": "8f92c35e0399",
+    "admin.asset.php": "caa9a384990d",
     "admin.css": "5844b6393a7b",
-    "admin.js": "283956a33fe7",
+    "admin.js": "a9fbe0386682",
     "frontend-pro__premium_only-rtl.css": "7b0f8f6d806d",
     "frontend-pro__premium_only.asset.php": "4a2f258299f2",
     "frontend-pro__premium_only.css": "3dea2cf30c9b",
     "frontend-pro__premium_only.js": "0e0ebb09df37",
     "frontend-rtl.css": "153d3fd9ad50",
-    "frontend.asset.php": "6a89cb4afc1c",
+    "frontend.asset.php": "33ada5b860df",
     "frontend.css": "a5f947215f0f",
-    "frontend.js": "01d905ea6971",
+    "frontend.js": "2127e9c7c27e",
     "icon-128x128.png": "78799bf1e0e3",
     "icon-256x256.png": "37ea7f65f4d4"
   }
